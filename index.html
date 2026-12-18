@@ -36,9 +36,10 @@
     user-select: none; -webkit-user-select: none;
   }
   .app { position: relative; height: 100dvh; display: flex; flex-direction: column; padding: max(28px, env(safe-area-inset-top)) 40px max(28px, env(safe-area-inset-bottom)); }
-  header { display: flex; align-items: baseline; justify-content: space-between; }
-  .brand { font-family: var(--serif); font-size: 34px; letter-spacing: .02em; color: var(--ivory); }
-  .brand small { font-family: var(--sans); font-size: 11px; letter-spacing: .34em; color: var(--gold); margin-left: 12px; vertical-align: 6px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand.logo { color: var(--ivory); text-align: center; }
+  .brand.logo .w { font-size: 26px; letter-spacing: .42em; margin-right: -.42em; }
+  .brand.logo .s { font-size: 9px; letter-spacing: .08em; margin-top: 6px; }
   .store { font-size: 14px; letter-spacing: .12em; color: var(--muted); }
   .store .test { color: var(--navy); background: var(--gold); border-radius: 3px; padding: 2px 8px; margin-left: 10px; letter-spacing: .1em; font-weight: 700; font-size: 12px; }
 
@@ -70,16 +71,13 @@
   .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
   .card.flipped { transform: rotateY(180deg); }
   .face { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  .back {
-    background:
-      repeating-linear-gradient(45deg, rgba(195,162,101,.10) 0 2px, transparent 2px 14px),
-      repeating-linear-gradient(-45deg, rgba(195,162,101,.10) 0 2px, transparent 2px 14px),
-      linear-gradient(160deg, #2a3558, #1a223a);
-    border: 1px solid var(--gold);
-    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 10px var(--navy-3), inset 0 0 0 11px var(--line);
-  }
-  .back .mono { width: 132px; height: 132px; border-radius: 50%; background: var(--navy); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 46px; color: var(--gold-soft); }
-  .front { transform: rotateY(180deg); background: var(--ivory); color: var(--navy); border: 1px solid var(--gold); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 10px #fff, inset 0 0 0 11px var(--line); padding: 28px; }
+  /* カード裏：ホットペッパーのロゴと同じ組み方（白地に黒） */
+  .back { background: #fff; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+  .logo { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; line-height: 1; }
+  .logo .w { font-weight: 700; font-size: 54px; letter-spacing: .5em; margin-right: -.5em; }
+  .logo .s { font-weight: 700; font-size: 13px; letter-spacing: .08em; margin-top: 12px; }
+  .back .logo { color: #111; }
+  .front { transform: rotateY(180deg); background: #fff; color: var(--navy); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); padding: 28px; }
   .front .tier { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; font-family: var(--serif); font-weight: 600; font-size: 112px; line-height: 1; letter-spacing: .02em; }
   .front .tier span { font-family: var(--sans); font-size: 44px; font-weight: 700; margin-left: 4px; }
   .front.win .tier { color: #9c7a3c; }
@@ -169,7 +167,7 @@
 <div class="snow" id="snow"></div>
 <div class="app">
   <header>
-    <div class="brand">walt</div>
+    <div class="brand logo"><div class="w">walt</div><div class="s">men's salon</div></div>
     <div class="store" id="store"></div>
   </header>
 
@@ -199,7 +197,7 @@
       <div class="progress" id="draw-progress"></div>
       <div class="stage">
         <div class="card" id="card">
-          <div class="face back"><div class="mono">w</div></div>
+          <div class="face back"><div class="logo"><div class="w">walt</div><div class="s">men's salon</div></div></div>
           <div class="face front" id="card-front"></div>
         </div>
       </div>
