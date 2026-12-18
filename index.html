@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#131a2c">
+<title>walt Christmas Lottery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+  :root {
+    --navy: #131a2c;
+    --navy-2: #1c2540;
+    --navy-3: #26304f;
+    --gold: #c3a265;
+    --gold-soft: #d9c08e;
+    --ivory: #f4efe4;
+    --muted: #9aa1b5;
+    --line: rgba(195, 162, 101, .35);
+    --red: #e07a6e;
+    --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+    --sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, var(--navy-2) 0%, var(--navy) 60%);
+    color: var(--ivory);
+    font-family: var(--sans);
+    overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+  }
+  .app { position: relative; height: 100dvh; display: flex; flex-direction: column; padding: max(28px, env(safe-area-inset-top)) 40px max(28px, env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: baseline; justify-content: space-between; }
+  .brand { font-family: var(--serif); font-size: 34px; letter-spacing: .02em; color: var(--ivory); }
+  .brand small { font-family: var(--sans); font-size: 11px; letter-spacing: .34em; color: var(--gold); margin-left: 12px; vertical-align: 6px; }
+  .store { font-size: 14px; letter-spacing: .12em; color: var(--muted); }
+  .store .test { color: var(--navy); background: var(--gold); border-radius: 3px; padding: 2px 8px; margin-left: 10px; letter-spacing: .1em; font-weight: 700; font-size: 12px; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .screen { display: none; width: 100%; max-width: 880px; text-align: center; animation: fade .35s ease both; }
+  .screen.on { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--gold); letter-spacing: .04em; }
+  .title { font-family: var(--serif); font-weight: 600; font-size: clamp(56px, 9vw, 96px); line-height: 1; letter-spacing: .06em; margin: 6px 0 0; }
+  .rule { width: 64px; height: 1px; background: var(--gold); margin: 28px auto 44px; }
+
+  /* 受付：口数を選ぶ */
+  .courses { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .course {
+    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ivory);
+    border-radius: 14px; padding: 36px 20px 32px; font-family: inherit; cursor: pointer;
+    transition: transform .12s ease, background .2s ease, border-color .2s ease;
+  }
+  .course:active { transform: scale(.98); background: rgba(195,162,101,.12); border-color: var(--gold); }
+  .course .label { font-size: 15px; letter-spacing: .2em; color: var(--muted); }
+  .course .price { font-size: 40px; font-weight: 500; margin: 12px 0 18px; letter-spacing: .02em; }
+  .course .price span { font-size: 22px; margin-left: 2px; }
+  .course .count { display: inline-block; font-size: 20px; font-weight: 700; color: var(--navy); background: var(--gold); border-radius: 999px; padding: 6px 26px; letter-spacing: .1em; }
+
+  /* くじ */
+  .progress { font-size: 15px; letter-spacing: .3em; color: var(--gold); height: 22px; }
+  .stage { position: relative; width: 300px; height: 380px; margin: 26px auto 40px; perspective: 1400px; }
+  .card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+  .card.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .back {
+    background:
+      repeating-linear-gradient(45deg, rgba(195,162,101,.10) 0 2px, transparent 2px 14px),
+      repeating-linear-gradient(-45deg, rgba(195,162,101,.10) 0 2px, transparent 2px 14px),
+      linear-gradient(160deg, #2a3558, #1a223a);
+    border: 1px solid var(--gold);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 10px var(--navy-3), inset 0 0 0 11px var(--line);
+  }
+  .back .mono { width: 132px; height: 132px; border-radius: 50%; background: var(--navy); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 46px; color: var(--gold-soft); }
+  .front { transform: rotateY(180deg); background: var(--ivory); color: var(--navy); border: 1px solid var(--gold); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6), inset 0 0 0 10px #fff, inset 0 0 0 11px var(--line); padding: 28px; }
+  .front .tier { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; font-family: var(--serif); font-weight: 600; font-size: 112px; line-height: 1; letter-spacing: .02em; }
+  .front .tier span { font-family: var(--sans); font-size: 44px; font-weight: 700; margin-left: 4px; }
+  .front.win .tier { color: #9c7a3c; }
+  .front .prize { font-size: 19px; font-weight: 700; line-height: 1.6; margin-top: 18px; }
+  .shake { animation: shake .5s ease-in-out infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-3deg) translateY(-4px); } 75% { transform: rotate(3deg) translateY(-4px); } }
+
+  .btn {
+    appearance: none; border: 0; border-radius: 999px; font-family: inherit; font-weight: 700; cursor: pointer;
+    background: var(--gold); color: var(--navy); font-size: 24px; letter-spacing: .14em; padding: 22px 72px;
+    box-shadow: 0 12px 30px -10px rgba(195,162,101,.6); transition: transform .12s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn[disabled] { opacity: .45; }
+  .btn.ghost { background: transparent; color: var(--muted); box-shadow: none; font-size: 15px; font-weight: 500; letter-spacing: .2em; padding: 14px 28px; margin-top: 14px; }
+
+  /* 結果 */
+  .result-title { font-size: 15px; letter-spacing: .3em; color: var(--gold); }
+  .result-tier { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; font-family: var(--serif); font-weight: 600; font-size: clamp(120px, 20vw, 190px); line-height: .95; margin: 10px 0 18px; color: var(--ivory); }
+  .result-tier span { font-family: var(--sans); font-size: .38em; font-weight: 700; margin-left: 6px; }
+  .result-tier.win { color: var(--gold-soft); text-shadow: 0 0 60px rgba(217,192,142,.45); }
+  .congrats { font-family: var(--serif); font-style: italic; font-size: 34px; color: var(--gold); letter-spacing: .04em; margin-top: 10px; }
+  .congrats:empty { display: none; }
+  #s-result.win::before { content: ''; position: absolute; left: 50%; top: 40%; width: 760px; height: 760px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(195,162,101,.22) 0%, rgba(195,162,101,0) 60%); pointer-events: none; z-index: -1; }
+  #s-result { position: relative; }
+  .result-prize { font-size: 26px; font-weight: 700; line-height: 1.6; }
+  .coupon {
+    display: inline-flex; align-items: stretch; margin-top: 26px; background: var(--ivory); color: var(--navy); border-radius: 12px; overflow: hidden; text-align: left;
+    box-shadow: 0 24px 50px -20px rgba(0,0,0,.6);
+  }
+  .coupon .main { padding: 26px 36px; }
+  .coupon .amount { font-size: 54px; font-weight: 700; line-height: 1; letter-spacing: .01em; }
+  .coupon .amount span { font-size: 24px; margin-left: 4px; }
+  .coupon .brand-s { font-family: var(--serif); font-size: 22px; color: #9c7a3c; margin-bottom: 8px; }
+  .coupon .terms { font-size: 13px; color: #5d6377; margin-top: 14px; letter-spacing: .04em; }
+  .coupon .stub { border-left: 2px dashed rgba(19,26,44,.25); padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; background: #ebe4d4; }
+  .coupon .k { font-size: 12px; letter-spacing: .2em; color: #5d6377; }
+  .coupon .v { font-size: 30px; font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+  .coupon .v.small { font-size: 18px; letter-spacing: .06em; }
+  .coupon .k + .v { margin-bottom: 10px; }
+  .coupon .v:last-child { margin-bottom: 0; }
+  .others { margin: 30px auto 0; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; font-size: 16px; text-align: left; }
+  .chip b { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; font-family: var(--serif); font-size: 26px; color: var(--gold-soft); margin-right: 10px; }
+  .chip .no { color: var(--muted); margin-left: 10px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+  .actions { margin-top: 44px; }
+
+  .error { color: var(--red); font-size: 17px; margin-top: 22px; min-height: 26px; letter-spacing: .04em; }
+  .blocked { font-size: 20px; color: var(--muted); letter-spacing: .1em; }
+
+  /* 雪 */
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow i { position: absolute; top: -10px; width: 4px; height: 4px; border-radius: 50%; background: rgba(244,239,228,.5); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate3d(var(--dx), 110vh, 0); } }
+  .app > * { position: relative; z-index: 1; }
+
+  @media (max-width: 700px) {
+    .app { padding-left: 20px; padding-right: 20px; }
+    .courses { grid-template-columns: 1fr; gap: 16px; }
+    .course { padding: 24px 16px; }
+    .stage { width: 240px; height: 300px; }
+    .front .tier { font-size: 84px; }
+    .coupon { flex-direction: column; }
+    .coupon .stub { border-left: 0; border-top: 2px dashed rgba(19,26,44,.25); }
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+  <header>
+    <div class="brand">walt<small>MEN'S SALON</small></div>
+    <div class="store" id="store"></div>
+  </header>
+
+  <main>
+    <!-- 受付：スタッフが口数を選ぶ -->
+    <section class="screen" id="s-select">
+      <div class="eyebrow">Christmas</div>
+      <h1 class="title">LOTTERY</h1>
+      <div class="rule"></div>
+      <div class="courses">
+        <button class="course" data-count="1">
+          <div class="label">トリートメント</div>
+          <div class="price">2,000<span>円</span></div>
+          <div class="count">くじ 1口</div>
+        </button>
+        <button class="course" data-count="2">
+          <div class="label">トリートメント</div>
+          <div class="price">3,000<span>円</span></div>
+          <div class="count">くじ 2口</div>
+        </button>
+      </div>
+      <div class="error" id="select-error"></div>
+    </section>
+
+    <!-- くじを引く -->
+    <section class="screen" id="s-draw">
+      <div class="progress" id="draw-progress"></div>
+      <div class="stage">
+        <div class="card" id="card">
+          <div class="face back"><div class="mono">w</div></div>
+          <div class="face front" id="card-front"></div>
+        </div>
+      </div>
+      <button class="btn" id="draw-btn">くじを引く</button>
+      <div><button class="btn ghost" id="draw-cancel">もどる</button></div>
+      <div class="error" id="draw-error"></div>
+    </section>
+
+    <!-- 結果 -->
+    <section class="screen" id="s-result">
+      <div class="result-title" id="result-title"></div>
+      <div class="congrats" id="result-congrats"></div>
+      <div class="result-tier" id="result-tier"></div>
+      <div class="result-prize" id="result-prize"></div>
+      <div id="result-coupon"></div>
+      <div class="others" id="result-others"></div>
+      <div class="actions"><button class="btn" id="result-next"></button></div>
+    </section>
+
+    <!-- 端末の設定が無いとき -->
+    <section class="screen" id="s-blocked">
+      <div class="blocked" id="blocked-msg"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var LS = 'walt-lottery-device';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
+  var fromUrl = !!(params.get('store') && params.get('key'));
+  // URLに店舗と合言葉があるときは、テストかどうかもURLだけで決める（前に開いたテスト用URLを引きずらない）
+  var device = fromUrl
+    ? { store: params.get('store'), key: params.get('key'), test: params.get('test') === '1' }
+    : { store: saved.store || '', key: saved.key || '', test: !!saved.test };
+  if (fromUrl) {
+    try { localStorage.setItem(LS, JSON.stringify(device)); } catch (e) {}
+  }
+  var API = params.get('api') || window.LOTTERY_API || '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { prizes: {}, expiry: '', terms: '', count: 0, checkoutId: '', results: null, shown: 0 };
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+  }
+
+  function call(body) {
+    body.store = device.store; body.key = device.key; if (device.test) body.test = true;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+
+  function newCheckoutId() {
+    var a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return 'c' + Date.now().toString(36) + '-' + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function blocked(msg) { $('blocked-msg').textContent = msg; show('s-blocked'); }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function tierHtml(tier) { var m = /^(\d+)(.*)$/.exec(tier); return m ? esc(m[1]) + '<span>' + esc(m[2]) + '</span>' : esc(tier); }
+
+  // ----- 受付
+  function toSelect() {
+    state.count = 0; state.results = null; state.shown = 0; state.checkoutId = '';
+    $('select-error').textContent = '';
+    show('s-select');
+  }
+  document.querySelectorAll('.course').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.count = Number(b.getAttribute('data-count'));
+      state.checkoutId = newCheckoutId();
+      state.results = null; state.shown = 0;
+      toDraw();
+    });
+  });
+
+  // ----- くじ
+  function toDraw() {
+    var card = $('card');
+    card.classList.remove('flipped', 'shake');
+    card.style.transition = 'none'; void card.offsetWidth; card.style.transition = '';
+    $('card-front').className = 'face front';
+    $('card-front').innerHTML = '';
+    $('draw-error').textContent = '';
+    $('draw-progress').textContent = state.count > 1 ? (state.shown + 1) + ' / ' + state.count : '';
+    $('draw-btn').disabled = false;
+    $('draw-btn').style.visibility = 'visible';
+    // 1口目を引く前だけ受付に戻れる。引いたあとは記録が残るので戻さない
+    $('draw-cancel').style.visibility = state.results ? 'hidden' : 'visible';
+    show('s-draw');
+  }
+  $('draw-cancel').addEventListener('click', function () { if (!state.results) toSelect(); });
+
+  $('draw-btn').addEventListener('click', function () {
+    var btn = $('draw-btn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    $('draw-cancel').style.visibility = 'hidden';
+    $('draw-error').textContent = '';
+    var card = $('card');
+    card.classList.add('shake');
+    var started = Date.now();
+    var ready = state.results ? Promise.resolve(state.results) : call({ action: 'draw', count: state.count, checkoutId: state.checkoutId }).then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'error');
+      state.results = res.results;
+      if (res.couponExpiry !== undefined) state.expiry = res.couponExpiry;
+      if (res.couponTerms !== undefined) state.terms = res.couponTerms;
+      return res.results;
+    });
+    ready.then(function (results) {
+      var wait = Math.max(0, 1400 - (Date.now() - started));
+      setTimeout(function () { reveal(results[state.shown]); }, wait);
+    }).catch(function (err) {
+      card.classList.remove('shake');
+      btn.disabled = false;
+      $('draw-cancel').style.visibility = 'hidden';
+      $('draw-error').textContent = /unauthorized/.test(err.message) ? 'この端末は登録されていません' : '通信できませんでした。もう一度押してください';
+    });
+  });
+
+  function reveal(r) {
+    var card = $('card');
+    card.classList.remove('shake');
+    var front = $('card-front');
+    var win = r.tier !== '3等';
+    front.className = 'face front' + (win ? ' win' : '');
+    front.innerHTML = '<div class="tier">' + tierHtml(r.tier) + '</div>' + (win ? '' : '<div class="prize">' + esc(r.prize) + '</div>');
+    $('draw-btn').style.visibility = 'hidden';
+    requestAnimationFrame(function () { card.classList.add('flipped'); });
+    setTimeout(function () { state.shown += 1; toResult(); }, 1500);
+  }
+
+  // ----- 結果
+  function couponHtml(r) {
+    var amount = /^(\d[\d,]*)(.*)$/.exec(r.prize.replace(/クーポン$/, '')) || [];
+    return '<div class="coupon"><div class="main"><div class="brand-s">walt</div>' +
+      '<div class="amount">' + esc(amount[1] || r.prize) + '<span>' + esc(amount[2] || '') + '</span></div>' +
+      (state.terms ? '<div class="terms">' + esc(state.terms) + '</div>' : '') + '</div>' +
+      '<div class="stub"><div class="k">No.</div><div class="v">' + esc(r.coupon) + '</div>' +
+      (state.expiry ? '<div class="k">有効期限</div><div class="v small">' + esc(state.expiry) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function toResult() {
+    var i = state.shown - 1;
+    var r = state.results[i];
+    var win = r.tier !== '3等';
+    $('result-title').textContent = state.count > 1 ? (i + 1) + ' / ' + state.count : '';
+    $('s-result').classList.toggle('win', win);
+    $('result-congrats').textContent = win ? 'Congratulations' : '';
+    $('result-tier').className = 'result-tier' + (win ? ' win' : '');
+    $('result-tier').innerHTML = tierHtml(r.tier);
+    $('result-prize').textContent = win ? r.prize : '';
+    $('result-coupon').innerHTML = win ? '' : couponHtml(r);
+    var last = state.shown >= state.results.length;
+    var others = last && state.results.length > 1 ? state.results.slice(0, i) : [];
+    $('result-others').innerHTML = others.map(function (o) {
+      return '<div class="chip"><b>' + esc(o.tier) + '</b>' + esc(o.prize) + (o.coupon ? '<span class="no">No. ' + esc(o.coupon) + '</span>' : '') + '</div>';
+    }).join('');
+    $('result-next').textContent = last ? 'おわり' : (state.shown + 1) + '口目を引く';
+    show('s-result');
+  }
+  $('result-next').addEventListener('click', function () {
+    if (state.results && state.shown < state.results.length) toDraw();
+    else toSelect();
+  });
+
+  // ----- 雪
+  (function () {
+    var box = $('snow');
+    for (var i = 0; i < 40; i++) {
+      var f = document.createElement('i');
+      var size = 2 + Math.random() * 4;
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.width = f.style.height = size + 'px';
+      f.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+      f.style.setProperty('--dx', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
+      f.style.animationDuration = (10 + Math.random() * 14).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 24).toFixed(1) + 's';
+      box.appendChild(f);
+    }
+  })();
+
+  // ----- はじめに店舗を確かめる
+  if (!API || !device.store || !device.key) { blocked('この端末は登録されていません'); return; }
+  call({ action: 'hello' }).then(function (res) {
+    if (!res.ok) { blocked('この端末は登録されていません'); return; }
+    state.prizes = res.prizes || {};
+    state.expiry = res.couponExpiry || '';
+    state.terms = res.couponTerms || '';
+    $('store').innerHTML = esc(res.store.name) + (res.test ? '<span class="test">TEST</span>' : '');
+    toSelect();
+  }).catch(function () { blocked('通信できませんでした'); });
+})();
+</script>
+</body>
+</html>
