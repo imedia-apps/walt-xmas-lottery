@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#131a2c">
-<title>walt Christmas Lottery</title>
+<title>walt クリスマスくじ引き</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -47,8 +47,8 @@
   .screen.on { display: block; }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  .eyebrow { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--gold); letter-spacing: .04em; }
-  .title { font-family: var(--serif); font-weight: 600; font-size: clamp(56px, 9vw, 96px); line-height: 1; letter-spacing: .06em; margin: 6px 0 0; }
+  .eyebrow { font-family: var(--sans); font-weight: 500; font-size: 20px; color: var(--gold); letter-spacing: .4em; padding-left: .4em; }
+  .title { font-family: var(--sans); font-weight: 700; font-size: clamp(52px, 8vw, 84px); line-height: 1.1; letter-spacing: .14em; padding-left: .14em; margin: 12px 0 0; }
   .rule { width: 64px; height: 1px; background: var(--gold); margin: 28px auto 44px; }
 
   /* 受付：口数を選ぶ */
@@ -112,9 +112,9 @@
   .coupon::before { content: ''; position: absolute; inset: 10px; border: 1px solid rgba(195,162,101,.55); border-radius: 10px; pointer-events: none; }
   .coupon .orn { position: absolute; top: 108px; width: 48px; height: 48px; border: 1px solid var(--gold); transform: rotate(45deg); opacity: .55; }
   .coupon .orn.l { left: -24px; } .coupon .orn.r { right: -24px; }
-  .coupon .eyebrow { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gold); letter-spacing: .06em; }
+  .coupon .eyebrow { font-family: var(--sans); font-weight: 500; font-size: 18px; color: var(--gold); letter-spacing: .4em; padding-left: .4em; margin-top: 4px; }
   .coupon .amount { font-family: var(--serif); font-weight: 600; font-size: 92px; line-height: .95; color: var(--gold-soft); white-space: nowrap; }
-  .coupon .amount small { font-size: 32px; letter-spacing: .12em; margin-left: 10px; }
+  .coupon .amount small { font-family: var(--sans); font-weight: 700; font-size: 36px; letter-spacing: .04em; margin-left: 6px; }
   .coupon .rule { width: 60%; height: 1px; margin: 12px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
   .coupon .meta { display: flex; justify-content: center; gap: 30px; font-size: 14px; letter-spacing: .08em; color: var(--ivory); }
   .coupon .meta b { color: var(--gold-soft); font-size: 20px; letter-spacing: .12em; margin-left: 8px; }
@@ -139,6 +139,9 @@
   .chip b { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; font-family: var(--serif); font-size: 26px; color: var(--gold-soft); margin-right: 10px; }
   .chip .no { color: var(--muted); margin-left: 10px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
   .actions { margin-top: 44px; }
+  #s-result.lose .result-tier { font-size: clamp(100px, 15vw, 140px); margin: 0 0 6px; }
+  #s-result.lose .others { margin-top: 18px; }
+  #s-result.lose .actions { margin-top: 26px; }
 
   .error { color: var(--red); font-size: 17px; margin-top: 22px; min-height: 26px; letter-spacing: .04em; }
   .blocked { font-size: 20px; color: var(--muted); letter-spacing: .1em; }
@@ -166,15 +169,15 @@
 <div class="snow" id="snow"></div>
 <div class="app">
   <header>
-    <div class="brand">walt<small>MEN'S SALON</small></div>
+    <div class="brand">walt</div>
     <div class="store" id="store"></div>
   </header>
 
   <main>
     <!-- 受付：スタッフが口数を選ぶ -->
     <section class="screen" id="s-select">
-      <div class="eyebrow">Christmas</div>
-      <h1 class="title">LOTTERY</h1>
+      <div class="eyebrow">クリスマス</div>
+      <h1 class="title">くじ引き</h1>
       <div class="rule"></div>
       <div class="courses">
         <button class="course" data-count="1">
@@ -346,21 +349,24 @@
     var win = r.tier !== '3等';
     front.className = 'face front' + (win ? ' win' : '');
     var pics = win ? photoHtml(r.tier) : '';
-    front.innerHTML = '<div class="tier">' + tierHtml(r.tier) + '</div>' + (win ? (pics ? '<div class="pic' + (PRIZE_STACK[r.tier] ? ' stack' : '') + '">' + pics + '</div>' : '') : '<div class="prize">' + esc(r.prize) + '</div>');
+    front.innerHTML = '<div class="tier">' + tierHtml(r.tier) + '</div>' + (win ? (pics ? '<div class="pic' + (PRIZE_STACK[r.tier] ? ' stack' : '') + '">' + pics + '</div>' : '') : '<div class="prize">' + esc(jaPrize(r.prize)) + '</div>');
     $('draw-btn').style.visibility = 'hidden';
     requestAnimationFrame(function () { card.classList.add('flipped'); });
     setTimeout(function () { state.shown += 1; toResult(); }, 1500);
   }
 
   // ----- 結果
+  // 景品名の「円OFF」は画面では「円引き」と出す（シートの名前はそのまま）
+  function jaPrize(p) { return String(p).replace(/円\s*OFF/gi, '円引き'); }
+
   function couponHtml(r) {
     var amount = /^(\d[\d,]*)円?(.*)$/.exec(r.prize.replace(/クーポン$/, '')) || [];
-    var unit = (amount[2] || '').replace(/^OFF$/, 'YEN OFF');
+    var unit = '円引き';
     return '<div class="coupon"><div class="orn l"></div><div class="orn r"></div>' +
-      '<div class="eyebrow">walt Christmas Gift</div>' +
+      '<div class="eyebrow">クリスマス特典</div>' +
       '<div class="amount">' + esc(amount[1] || r.prize) + '<small>' + esc(unit) + '</small></div>' +
       '<div class="rule"></div>' +
-      '<div class="meta"><span>No.<b>' + esc(r.coupon) + '</b></span>' + (state.expiry ? '<span>有効期限<b>' + esc(state.expiry) + '</b></span>' : '') + '</div>' +
+      '<div class="meta"><span>番号<b>' + esc(r.coupon) + '</b></span>' + (state.expiry ? '<span>有効期限<b>' + esc(state.expiry) + '</b></span>' : '') + '</div>' +
       (state.terms ? '<div class="terms">' + esc(state.terms) + '</div>' : '') +
       '</div>';
   }
@@ -371,10 +377,11 @@
     var win = r.tier !== '3等';
     $('result-title').textContent = state.count > 1 ? (i + 1) + ' / ' + state.count : '';
     $('s-result').classList.toggle('win', win);
-    $('result-congrats').textContent = win ? 'Congratulations' : '';
+    $('s-result').classList.toggle('lose', !win);
+    $('result-congrats').textContent = '';
     $('result-tier').className = 'result-tier' + (win ? ' win' : '');
     $('result-tier').innerHTML = tierHtml(r.tier);
-    $('result-prize').textContent = win ? r.prize : '';
+    $('result-prize').textContent = win ? jaPrize(r.prize) : '';
     var pics = win ? photoHtml(r.tier) : '';
     $('result-photo').innerHTML = pics;
     $('result-photo').classList.toggle('stack', !!PRIZE_STACK[r.tier]);
@@ -383,7 +390,7 @@
     var last = state.shown >= state.results.length;
     var others = last && state.results.length > 1 ? state.results.slice(0, i) : [];
     $('result-others').innerHTML = others.map(function (o) {
-      return '<div class="chip"><b>' + esc(o.tier) + '</b>' + esc(o.prize) + (o.coupon ? '<span class="no">No. ' + esc(o.coupon) + '</span>' : '') + '</div>';
+      return '<div class="chip"><b>' + esc(o.tier) + '</b>' + esc(jaPrize(o.prize)) + (o.coupon ? '<span class="no">番号 ' + esc(o.coupon) + '</span>' : '') + '</div>';
     }).join('');
     $('result-next').textContent = last ? 'おわり' : (state.shown + 1) + '口目を引く';
     show('s-result');
@@ -416,7 +423,7 @@
     state.prizes = res.prizes || {};
     state.expiry = res.couponExpiry || '';
     state.terms = res.couponTerms || '';
-    $('store').innerHTML = esc(res.store.name) + (res.test ? '<span class="test">TEST</span>' : '');
+    $('store').innerHTML = esc(res.store.name) + (res.test ? '<span class="test">練習</span>' : '');
     toSelect();
   }).catch(function () { blocked('通信できませんでした'); });
 })();
