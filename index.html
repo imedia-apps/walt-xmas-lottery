@@ -55,15 +55,22 @@
   /* 受付：口数を選ぶ */
   .courses { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .course {
-    appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ivory);
-    border-radius: 14px; padding: 36px 20px 32px; font-family: inherit; cursor: pointer;
+    appearance: none; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.04); color: #fff;
+    border-radius: 6px; padding: 34px 20px 32px; font-family: inherit; cursor: pointer;
     transition: transform .12s ease, background .2s ease, border-color .2s ease;
   }
-  .course:active { transform: scale(.98); background: rgba(195,162,101,.12); border-color: var(--gold); }
-  .course .label { font-size: 15px; letter-spacing: .2em; color: var(--muted); }
-  .course .price { font-size: 40px; font-weight: 500; margin: 12px 0 18px; letter-spacing: .02em; }
+  .course:active { transform: scale(.98); background: rgba(255,255,255,.12); border-color: #fff; }
+  .course .label { font-size: 15px; letter-spacing: .2em; color: #c9cdd8; }
+  .course .price { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 46px; font-weight: 700; margin: 12px 0 18px; letter-spacing: .02em; }
+  .course .price span { font-family: var(--sans); }
   .course .price span { font-size: 22px; margin-left: 2px; }
-  .course .count { display: inline-block; font-size: 20px; font-weight: 700; color: var(--navy); background: var(--gold); border-radius: 999px; padding: 6px 26px; letter-spacing: .1em; }
+  .course .count { display: inline-block; font-size: 20px; font-weight: 700; color: var(--navy); background: #fff; border-radius: 2px; padding: 8px 30px; letter-spacing: .12em; }
+  /* 受付：waltのロゴを大きく、その下に白い線で挟んだ見出し */
+  #s-select .logo.hero { color: #fff; }
+  #s-select .logo.hero .w { font-size: 72px; }
+  #s-select .logo.hero .s { font-size: 16px; margin-top: 16px; }
+  #s-select .sub { display: inline-block; margin: 34px 0 48px; padding: 10px 0 10px .5em; font-size: 18px; font-weight: 700; letter-spacing: .5em; color: #fff; border-top: 1px solid rgba(255,255,255,.5); border-bottom: 1px solid rgba(255,255,255,.5); }
+  body:has(#s-select.on) header .brand { visibility: hidden; }
 
   /* くじ */
   .progress { font-size: 15px; letter-spacing: .3em; color: var(--gold); height: 22px; }
@@ -128,6 +135,7 @@
   .photo img { min-width: 0; max-width: 100%; max-height: 100%; object-fit: contain; flex: 1 1 0; }
   .front .pic { height: 150px; display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
   .front .pic img { height: 100%; min-width: 0; max-width: 50%; object-fit: contain; mix-blend-mode: multiply; }
+  .front .pic img:only-child { max-width: 82%; }
   .front .pic.stack { flex-direction: column; height: auto; width: 170px; margin: 16px auto 0; gap: 0; border-radius: 8px; overflow: hidden; }
   .front .pic.stack img { width: 100%; height: auto; max-width: 100%; mix-blend-mode: normal; }
   .photo.stack { flex-direction: column; width: 340px; height: auto; padding: 0; gap: 0; overflow: hidden; background: #d9e0e7; }
@@ -174,9 +182,8 @@
   <main>
     <!-- 受付：スタッフが口数を選ぶ -->
     <section class="screen" id="s-select">
-      <div class="eyebrow">クリスマス</div>
-      <h1 class="title">くじ引き</h1>
-      <div class="rule"></div>
+      <div class="logo hero"><div class="w">walt</div><div class="s">men's salon</div></div>
+      <h1 class="sub">クリスマスくじ引き</h1>
       <div class="courses">
         <button class="course" data-count="1">
           <div class="label">トリートメント</div>
@@ -250,9 +257,9 @@
   // 景品の写真（等ごと・walt提供）。景品を変えたらここも差し替える。stack＝横長の写真を縦に重ねる
   var PRIZE_IMAGES = window.LOTTERY_PRIZE_IMAGES || {
     '1等': ['img/bottle_green.jpg', 'img/bottle_mint.jpg'],
-    '2等': ['img/travel_scalp.jpg', 'img/travel_repair.jpg'],
+    '2等': ['img/travel_scalp.png'],
   };
-  var PRIZE_STACK = window.LOTTERY_PRIZE_STACK || { '2等': true };
+  var PRIZE_STACK = window.LOTTERY_PRIZE_STACK || {};
   Object.keys(PRIZE_IMAGES).forEach(function (t) { PRIZE_IMAGES[t].forEach(function (src) { new Image().src = src; }); });
   function photoHtml(tier) {
     return (PRIZE_IMAGES[tier] || []).map(function (src) { return '<img src="' + src + '" alt="">'; }).join('');
