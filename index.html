@@ -405,8 +405,10 @@
     else toSelect();
   });
 
-  // ----- 雪
+  // ----- 雪（2026-12-19 今枝の指示で止めた。戻すときは SNOW を true に）
+  var SNOW = window.LOTTERY_SNOW === true;
   (function () {
+    if (!SNOW) return;
     var box = $('snow');
     for (var i = 0; i < 40; i++) {
       var f = document.createElement('i');
