@@ -202,7 +202,7 @@
     <!-- くじを引く -->
     <section class="screen" id="s-draw">
       <div class="progress" id="draw-progress"></div>
-      <div class="stage">
+      <div class="stage" id="stage">
         <div class="card" id="card">
           <div class="face back"><div class="logo"><div class="w">walt</div><div class="s">men's salon</div></div></div>
           <div class="face front" id="card-front"></div>
@@ -306,7 +306,8 @@
   // ----- くじ
   function toDraw() {
     var card = $('card');
-    card.classList.remove('flipped', 'shake');
+    card.classList.remove('flipped');
+    $('stage').classList.remove('shake');
     card.style.transition = 'none'; void card.offsetWidth; card.style.transition = '';
     $('card-front').className = 'face front';
     $('card-front').innerHTML = '';
@@ -326,8 +327,9 @@
     btn.disabled = true;
     $('draw-cancel').style.visibility = 'hidden';
     $('draw-error').textContent = '';
-    var card = $('card');
-    card.classList.add('shake');
+    // 揺れは外の枠（stage）にかける。カード本体にかけるとめくる動きとぶつかって、めくれずに切り替わることがある（2026-12-20）
+    var stage = $('stage');
+    stage.classList.add('shake');
     var started = Date.now();
     var ready = state.results ? Promise.resolve(state.results) : call({ action: 'draw', count: state.count, checkoutId: state.checkoutId }).then(function (res) {
       if (!res.ok) throw new Error(res.error || 'error');
@@ -340,7 +342,7 @@
       var wait = Math.max(0, 1400 - (Date.now() - started));
       setTimeout(function () { reveal(results[state.shown]); }, wait);
     }).catch(function (err) {
-      card.classList.remove('shake');
+      stage.classList.remove('shake');
       btn.disabled = false;
       $('draw-cancel').style.visibility = 'hidden';
       $('draw-error').textContent = /unauthorized/.test(err.message) ? 'この端末は登録されていません' : '通信できませんでした。もう一度押してください';
@@ -349,14 +351,15 @@
 
   function reveal(r) {
     var card = $('card');
-    card.classList.remove('shake');
+    $('stage').classList.remove('shake');
     var front = $('card-front');
     var win = r.tier !== '3等';
     front.className = 'face front' + (win ? ' win' : '');
     var pics = win ? photoHtml(r.tier) : '';
     front.innerHTML = '<div class="tier">' + tierHtml(r.tier) + '</div>' + (win ? (pics ? '<div class="pic' + (PRIZE_STACK[r.tier] ? ' stack' : '') + '">' + pics + '</div>' : '') : '<div class="prize">' + esc(jaPrize(r.prize)) + '</div>');
     $('draw-btn').style.visibility = 'hidden';
-    requestAnimationFrame(function () { card.classList.add('flipped'); });
+    void card.offsetWidth;   // 今の向きを確定させてからめくる
+    card.classList.add('flipped');
     setTimeout(function () { state.shown += 1; toResult(); }, 1500);
   }
 
